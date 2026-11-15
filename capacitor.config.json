@@ -1,0 +1,8 @@
+{
+  "appId": "com.fibla.operacionbotin",
+  "appName": "Operación Botín",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b0d10"
+  }
+}
