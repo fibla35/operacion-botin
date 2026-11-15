@@ -1,7 +1,7 @@
 name: Publicar versión web
+# Se lanza a mano (pestaña Actions → Publicar versión web → Run workflow)
+# después de activar Settings → Pages → Source: GitHub Actions.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
