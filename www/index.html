@@ -2017,7 +2017,7 @@ function render(now){
   drawSecretsUnder();
   // contenedores de botín
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=M.cont.get(y*M.w+x);if(!c||c.type==='secret'||(c.type==='hoard'&&M.secret&&!M.secret.open))continue;const [px,py]=W2S(x,y);if(c.type!=='stash'){ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(px+s*.16,py+s*.22,s*.9,s*.86)}{const ty=c.sk||c.type,op=c.searched?(c.items.length||!SPRITES[ty+'_empty']?ty+'_open':ty+'_empty'):ty,ik=SPRITES[op]?op:ty;const im=SPRITES[ik];if(im){drawImgFit(ctx,im,px+s*.04,py+s*.04,s*.92,s*.92,0);if(c.searched&&ik===ty){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(px+s*.1,py+s*.06,s*.8,s*.88)}if(c.searched&&!c.items.length&&c.type==='crate'){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(px+s*.1,py+s*.1,s*.8,s*.8)}}else ctx.drawImage(lootSprite(c.type,c.searched,!c.items.length),px,py,s,s)}
-    if(!c.searched){if(c.prog>0){ctx.fillStyle='#000';ctx.fillRect(px+s*.1,py+s*.86,s*.8,5);ctx.fillStyle='#ffd25a';ctx.fillRect(px+s*.1,py+s*.86,s*.8*c.prog/LOOT[c.type].time,5)}
+    if(!c.searched){if(c.prog>0&&!(P&&P.search===c)){ctx.fillStyle='#000';ctx.fillRect(px+s*.1,py+s*.86,s*.8,5);ctx.fillStyle='#ffd25a';ctx.fillRect(px+s*.1,py+s*.86,s*.8*c.prog/LOOT[c.type].time,5)}
       const tw=Math.pow(Math.max(0,Math.sin(now/420+hash(x,y)%7)),14);if(tw>.05){ctx.save();ctx.translate(px+s*.78,py+s*.22);ctx.globalAlpha=tw;ctx.fillStyle='#fff6c8';ctx.beginPath();for(let k=0;k<8;k++){const r=k%2?s*.04:s*.17,a=k*.785;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.fill();ctx.restore()}}
     else if(c.items.length){ctx.fillStyle='#ffd25a';ctx.beginPath();ctx.arc(px+s*.82,py+s*.18,s*.08,0,7);ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.stroke()}}
   // conos
