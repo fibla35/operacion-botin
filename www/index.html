@@ -1090,17 +1090,17 @@ function sfx(k,x,y,o){if(S.mute)return;const a=ac();if(!a)return;o=o||{};try{
   }
 }catch(e){if(window.__SFXDEBUG)throw e}}
 // ambiente: viento, olas y gaviotas
-function ambStart(){if(S.mute||!ac()||AMB)return;try{const a=AC,s=a.createBufferSource();s.buffer=NOISE;s.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=a.createGain();g.gain.value=.05;
+function ambStart(){if(S.mute||!ac()||AMB)return;try{const a=AC,s=a.createBufferSource();s.buffer=NOISE;s.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=a.createGain();g.gain.value=.012;
   const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=.11;lg.gain.value=180;lfo.connect(lg);lg.connect(f.frequency);lfo.start();
   s.connect(f);f.connect(g);g.connect(MASTER);s.start();AMB={s,lfo,g,next:a.currentTime+6};if(WX===WXS.rain){const r=a.createBufferSource();r.buffer=NOISE;r.loop=true;const rf=a.createBiquadFilter();rf.type='bandpass';rf.frequency.value=2600;rf.Q.value=.4;const rg=a.createGain();rg.gain.value=.09;r.connect(rf);rf.connect(rg);rg.connect(MASTER);r.start();AMB.rain=r}}catch(e){}}
 function ambStop(){if(!AMB)return;try{AMB.s.stop();AMB.lfo.stop();if(AMB.rain)AMB.rain.stop();if(AMB.smp)AMB.smp.s.stop();if(AMB.smpR)AMB.smpR.stop()}catch(e){}AMB=null}
-function loopS(k,vol){const b0=(SND[k]||[])[0];if(!b0)return null;const b=seamLoop(b0);const s=AC.createBufferSource();s.buffer=b;s.loop=true;const g=AC.createGain();g.gain.value=vol;s.connect(g);g.connect(MASTER);s.start(AC.currentTime,Math.random()*b.duration*.8);return{s,g}}
-function ambSmp(){if(!AMB||!M)return;const id=M.id;if(!AMB.smp){const k={port:'amb_port',forest:'amb_forest',bunker:'amb_bunker',city:'amb_city',polar:'amb_bliz'}[id];if(k)AMB.smp=loopS(k,id==='polar'?.14:.32)}
-  if(WX===WXS.rain&&id!=='city'&&!AMB.smpR){const r=loopS('amb_rain',.3);if(r){AMB.smpR=r.s;if(AMB.rain){try{AMB.rain.stop()}catch(e){}AMB.rain=null}}}
-  if(AMB.smp){AMB.g.gain.value=.004;if(id==='polar')AMB.smp.g.gain.value+=((M.bliz?.55:.14)-AMB.smp.g.gain.value)*.05}}
-function ambTick(){if(!AMB||S.mute)return;const a=AC;ambSmp();if(AMB.smp)return;const F=M&&M.id==='forest';if(F&&a.currentTime>AMB.next){AMB.next=a.currentTime+4+Math.random()*8;const D=dest(undefined,undefined,.06+Math.random()*.05);const t=a.currentTime,b=2200+Math.random()*1800,n=2+Math.floor(Math.random()*5);for(let i=0;i<n;i++){tn(D,t+i*.13,.09,'sine',b*(1+(i%2)*.18),b*.8,.4,.01)}if(Math.random()<.25){tn(D,t+.9,.4,'sine',520,430,.35,.05);tn(D,t+1.4,.5,'sine',520,400,.3,.05)}}
+function loopS(k,vol,hp,lp){const b0=(SND[k]||[])[0];if(!b0)return null;const b=seamLoop(b0);const s=AC.createBufferSource();s.buffer=b;s.loop=true;const g=AC.createGain();g.gain.value=vol;let n=s;const flt=(type,fq,q)=>{const f=AC.createBiquadFilter();f.type=type;f.frequency.value=fq;f.Q.value=q;n.connect(f);n=f};if(hp){flt('highpass',hp,.6);flt('highpass',hp,.6)}if(lp)flt('lowpass',lp,.5);n.connect(g);g.connect(MASTER);s.start(AC.currentTime,Math.random()*b.duration*.8);return{s,g}}
+function ambSmp(){if(!AMB||!M)return;const id=M.id;if(!AMB.smp){const k={port:'amb_port',forest:'amb_forest',bunker:'amb_bunker',city:'amb_city',polar:'amb_bliz'}[id];if(k)AMB.smp=id==='forest'?loopS(k,.07,1500,6000):loopS(k,{port:.11,bunker:.12,city:WX===WXS.rain?.07:.1,polar:.07}[id],220,5000)}
+  if(WX===WXS.rain&&!AMB.smpR){const r=loopS('amb_rain',id==='city'?.09:.11,250,3200);if(r){AMB.smpR=r.s;if(AMB.rain){try{AMB.rain.stop()}catch(e){}AMB.rain=null}}}
+  if(AMB.smp){AMB.g.gain.value=.004;if(id==='polar')AMB.smp.g.gain.value+=((M.bliz?.28:.07)-AMB.smp.g.gain.value)*.05}}
+function ambTick(){if(!AMB||S.mute)return;const a=AC;ambSmp();const F=M&&M.id==='forest';if(AMB.smp&&!F)return;if(F&&a.currentTime>AMB.next){AMB.next=a.currentTime+4+Math.random()*8;const D=dest(undefined,undefined,.06+Math.random()*.05);const t=a.currentTime,b=2200+Math.random()*1800,n=2+Math.floor(Math.random()*5);for(let i=0;i<n;i++){tn(D,t+i*.13,.09,'sine',b*(1+(i%2)*.18),b*.8,.4,.01)}if(Math.random()<.25){tn(D,t+.9,.4,'sine',520,430,.35,.05);tn(D,t+1.4,.5,'sine',520,400,.3,.05)}}
   else if(a.currentTime>AMB.next){AMB.next=a.currentTime+12+Math.random()*20;const near=P&&P.y<30;const D=dest(undefined,undefined,near?.12:.05);const t=a.currentTime;for(let i=0;i<(1+Math.floor(Math.random()*3));i++){tn(D,t+i*.35,.28,'sine',1500+Math.random()*300,1150,.5,.03);tn(D,t+i*.35+.08,.2,'sine',1900,1400,.25,.02)}}
-  const nearWater=P?(F?clamp(1-Math.abs(P.y-9)/12,0,1):clamp(1-(P.y-5)/18,0,1)):0;AMB.g.gain.value=.035+nearWater*.05}
+  if(AMB.smp)return;const nearWater=P?(F?clamp(1-Math.abs(P.y-9)/12,0,1):clamp(1-(P.y-5)/18,0,1)):0;AMB.g.gain.value=.035+nearWater*.05}
 
 /* ---------- VOCES DE LOS ENEMIGOS ---------- */
 const LINES={
